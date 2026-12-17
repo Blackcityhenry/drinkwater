@@ -1,0 +1,25 @@
+{
+  // 見字飲水 API Worker。部署步驟見 README「部署」一節。
+  "name": "drinkwater-api",
+  "main": "src/index.js",
+  "compatibility_date": "2024-11-01",
+  "durable_objects": {
+    "bindings": [
+      { "name": "WATER_ROOM", "class_name": "WaterRoom" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["WaterRoom"] }
+  ],
+  "vars": {
+    // Fighter Auth 上線後填 JWKS endpoint，例如 https://api.fighter.hk/auth/.well-known/jwks.json
+    "FIGHTER_AUTH_JWKS_URL": ""
+    // 或者用 HS256 共用 secret：npx wrangler secret put FIGHTER_AUTH_JWT_SECRET
+    // （唔好將 secret 寫入呢個檔）
+  }
+  // 正式部署去 api.fighter.hk/water* 嗰陣取消下面註解（fighter.hk 要喺同一個
+  // Cloudflare account，route 先加到）：
+  // "routes": [
+  //   { "pattern": "api.fighter.hk/water*", "zone_name": "fighter.hk" }
+  // ]
+}

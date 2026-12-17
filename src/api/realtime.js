@@ -19,7 +19,11 @@ export class WaterRealtime {
   url() {
     const base = WATER_API_BASE.replace(/^http/, 'ws');
     const token = readString(TOKEN_KEY);
-    return token ? `${base}/ws?token=${encodeURIComponent(token)}` : `${base}/ws`;
+    const today = new Date();
+    const dateKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const params = new URLSearchParams({ date: dateKey });
+    if (token) params.set('token', token);
+    return `${base}/ws?${params}`;
   }
 
   connect() {
