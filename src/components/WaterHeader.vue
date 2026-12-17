@@ -1,72 +1,98 @@
+<script setup>
+import { useRoute } from 'vue-router';
+import WaterLogin from './WaterLogin.vue';
+import WaterSetting from './WaterSetting.vue';
+import WaterInfo from './WaterInfo.vue';
+import ProBadge from './ProBadge.vue';
+import { useAuthStore } from '../stores/auth.js';
+
+defineEmits(['session-changed']);
+const route = useRoute();
+const auth = useAuthStore();
+</script>
+
 <template>
-  <VAppBar app class="bg-primary">
-
-    <template v-slot:prepend>
-      <RouterLink to="/">
-        <VAvatar class="bg-white mr-3 elevation-8">
-          <VIcon class="text-primary">
-            mdi-cup
-          </VIcon>
-        </VAvatar>
-      </RouterLink>
+  <v-app-bar class="water-header" flat>
+    <template #prepend>
+      <router-link to="/" class="logo" aria-label="見字飲水主頁">
+        <v-avatar class="bg-white elevation-4" size="38">
+          <v-icon color="primary">mdi-cup-water</v-icon>
+        </v-avatar>
+      </router-link>
     </template>
-    <VAppBarTitle>
-      <RouterLink to="/" class="text-decoration-none text-black">
-        見字飲水
-      </RouterLink>
-    </VAppBarTitle>
 
-    <template v-slot:append>
-      <WaterLogin />
+    <v-app-bar-title class="title">
+      <router-link to="/">見字飲水</router-link>
+      <span v-if="auth.isLoggedIn" class="who">
+        嗨，{{ auth.nickname }}
+        <ProBadge v-if="auth.isPro" small />
+      </span>
+    </v-app-bar-title>
+
+    <template #append>
+      <nav class="nav" aria-label="主要">
+        <v-btn
+          to="/"
+          variant="text"
+          class="text-white nav-btn"
+          :class="{ active: route.name === 'home' }"
+          prepend-icon="mdi-cup-water"
+        >
+          飲水
+        </v-btn>
+        <v-btn
+          to="/leaderboard"
+          variant="text"
+          class="text-white nav-btn"
+          :class="{ active: route.name === 'leaderboard' }"
+          prepend-icon="mdi-trophy"
+        >
+          排行榜
+        </v-btn>
+      </nav>
+      <WaterLogin @session-changed="$emit('session-changed')" />
       <WaterSetting />
       <WaterInfo />
     </template>
-
-    <!--   <VTooltip location="bottom" text="登入"> -->
-    <!--     <template v-slot:activator="{ on, attrs }"> -->
-    <!--       <VBtn v-bind="attrs" v-on="on" @click="showLogin" icon="mdi-login" class="white--text" v-if="!isLoggedin"> -->
-    <!--       </VBtn> -->
-    <!--     </template> -->
-    <!--   </VTooltip> -->
-    <!---->
-    <!--   <!-- <v-span v-else>嗨，{{ user.nickname }}</v-span> -->
-    <!---->
-    <!--   <VTooltip location="bottom" text="設定"> -->
-    <!--     <template v-slot:activator="{ on, attrs }"> -->
-    <!--       <VBtn v-bind="attrs" v-on="on" @click="setting = true" icon="mdi-cog"> -->
-    <!--       </VBtn> -->
-    <!--     </template> -->
-    <!--   </VTooltip> -->
-    <!---->
-    <!--   <VTooltip location="bottom" text="咩嚟"> -->
-    <!--     <template v-slot:activator="{ on, attrs }"> -->
-    <!--       <VBtn v-bind="attrs" v-on="on" @click="info = true" icon="mdi-information-outline" class="white--text"> -->
-    <!--       </VBtn> -->
-    <!--     </template> -->
-    <!--   </VTooltip> -->
-  </VAppBar>
+  </v-app-bar>
 </template>
 
-<script>
-import { VIcon, VAppBar, VAvatar, VAppBarTitle } from 'vuetify/components';
-import { RouterLink } from 'vue-router';
-import WaterSetting from './WaterSetting.vue';
-import WaterLogin from './WaterLogin.vue';
-import WaterInfo from './WaterInfo.vue';
-
-export default {
-  name: 'WaterHeader',
-  components: {
-    VIcon,
-    VAppBar,
-    VAvatar,
-    RouterLink,
-    WaterSetting,
-    WaterInfo,
-    WaterLogin,
+<style scoped>
+.water-header {
+  background: linear-gradient(100deg, #29b6f6, #0288d1 60%, #7c4dff) !important;
+  color: #fff;
+}
+.logo {
+  display: inline-flex;
+  margin-left: 6px;
+}
+.title a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.who {
+  margin-left: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-btn {
+  border-radius: 999px;
+}
+.nav-btn.active {
+  background: rgba(255, 255, 255, 0.22);
+}
+@media (max-width: 560px) {
+  .who {
+    display: none;
+  }
+  .nav-btn :deep(.v-btn__content) {
+    font-size: 0.85rem;
   }
 }
-</script>
-
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped lang="scss"></style>
+</style>

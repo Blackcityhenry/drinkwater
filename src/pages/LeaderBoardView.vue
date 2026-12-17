@@ -1,16 +1,18 @@
+<script setup>
+import LeaderBoard from '../components/LeaderBoard.vue';
+</script>
+
 <template>
-  <div class="leaderboard-view">
-    <Leaderboard />
-  </div>
+  <main class="leaderboard-view">
+    <LeaderBoard />
+  </main>
 </template>
 
-<script>
-import Leaderboard from '../components/LeaderBoard.vue'
-
-export default {
-  name: 'LeaderBoardView',
-  components: {
-    Leaderboard
-  }
+<style scoped>
+.leaderboard-view {
+  padding: 28px 16px 40px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
 }
-</script>
+</style>

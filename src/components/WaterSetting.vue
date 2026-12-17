@@ -1,99 +1,99 @@
+<script setup>
+import { ref } from 'vue';
+import { useSettingStore } from '../stores/setting.js';
+import { useNotificationStore } from '../stores/notification.js';
+
+const setting = useSettingStore();
+const notification = useNotificationStore();
+const dialog = ref(false);
+
+const intervalOptions = [
+  { interval: 10000, text: '十秒鐘（試下個通知）' },
+  { interval: 900000, text: '三個字' },
+  { interval: 1800000, text: '半個鐘' },
+  { interval: 3600000, text: '一個鐘' },
+  { interval: 5400000, text: '個半鐘' },
+  { interval: 7200000, text: '兩個鐘' },
+];
+const soundOptions = [
+  { value: 'water.mp3', title: '倒水聲' },
+  { value: 'minecraft-drinking.mp3', title: 'Minecraft 飲水聲' },
+];
+const goalOptions = Array.from({ length: 13 }, (_, i) => i + 4);
+
+function playDemo() {
+  notification.playSound(setting.notiMp3);
+}
+</script>
+
 <template>
-  <VTooltip location="bottom" text="設定">
-    <template v-slot:activator="{ props }">
-      <VBtn v-bind="props" @click="settingDialogModel = true" icon="mdi-cog" class="text-white">
-      </VBtn>
+  <v-tooltip location="bottom" text="設定">
+    <template #activator="{ props }">
+      <v-btn v-bind="props" icon="mdi-cog" class="text-white" @click="dialog = true" />
     </template>
-  </VTooltip>
-  <v-dialog v-model="settingDialogModel" width="700">
-    <v-card>
-      <v-card-title>
-        設定
-      </v-card-title>
+  </v-tooltip>
+
+  <v-dialog v-model="dialog" max-width="480">
+    <v-card rounded="xl">
+      <v-card-title class="pt-4">設定</v-card-title>
       <v-card-text>
-        <v-select v-model="drinkingIntervalModel" label="隔幾耐飲一次水" color="primary" :items="drinkwaterOption"
-          item-value="interval" item-title="text"></v-select>
-        <VSelect v-model="notiMp3" label="通知聲" color="primary" :items="notiOption" appendIcon="mdi-play"
-          @click:append="playDemo">
-        </VSelect>
-        <v-switch color="primary" v-model="recurringNoti" label="提到你飲為止"></v-switch>
+        <v-select
+          :model-value="setting.intervalMs"
+          label="隔幾耐飲一次水"
+          color="primary"
+          :items="intervalOptions"
+          item-value="interval"
+          item-title="text"
+          @update:model-value="setting.setIntervalMs($event)"
+        />
+        <v-select
+          :model-value="setting.goalCups"
+          label="每日目標（杯）"
+          color="primary"
+          :items="goalOptions"
+          @update:model-value="setting.setGoalCups($event)"
+        />
+        <v-select
+          :model-value="setting.notiMp3"
+          label="通知聲"
+          color="primary"
+          :items="soundOptions"
+          append-icon="mdi-play"
+          @click:append="playDemo"
+          @update:model-value="setting.setNotiMp3($event)"
+        />
+        <v-switch
+          :model-value="setting.soundEnabled"
+          color="primary"
+          label="通知有聲"
+          hide-details
+          @update:model-value="setting.setSoundEnabled($event)"
+        />
+        <v-switch
+          :model-value="setting.recurringNoti"
+          color="primary"
+          label="提到你飲為止（每 5 分鐘提一次）"
+          hide-details
+          @update:model-value="setting.setRecurringNoti($event)"
+        />
+        <v-alert
+          v-if="notification.supported && !notification.granted"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          class="mt-3"
+        >
+          通知權限未開，夠鐘嗰陣淨係會喺頁面度提你。
+          <v-btn size="small" variant="text" @click="notification.requestPermission()">打開提醒</v-btn>
+        </v-alert>
+        <v-alert v-else-if="!notification.supported" type="info" variant="tonal" density="compact" class="mt-3">
+          呢個瀏覽器唔支援通知，開住頁面先會提你飲水。
+        </v-alert>
       </v-card-text>
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <VBtn class="bg-primary" @click="settingDialogModel = false">收皮</VBtn>
+      <v-card-actions class="pa-4 pt-0">
+        <v-spacer />
+        <v-btn color="primary" variant="flat" @click="dialog = false">收皮</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
-
-<script>
-import { VBtn, VTooltip, VDialog } from 'vuetify/components';
-import { useSettingStore } from '../stores/setting';
-import { mapWritableState } from 'pinia';
-
-export default {
-  name: 'WaterSetting',
-  components: {
-    VBtn,
-    VTooltip,
-    VDialog
-  },
-  data() {
-    return {
-      settingDialogModel: false,
-      notiOption: [
-        "water.mp3",
-        "minecraft-drinking.mp3"
-      ],
-      drinkwaterOption: [
-        {
-          interval: 10000,
-          text: '十秒鐘'
-        },
-        {
-          interval: 900000,
-          text: '三個字'
-        },
-        {
-          interval: 1800000,
-          text: '半個鐘'
-        },
-        {
-          interval: 3600000,
-          text: '一個鐘'
-        },
-        {
-          interval: 5400000,
-          text: '個半鐘'
-        },
-        {
-          interval: 7200000,
-          text: '兩個鐘'
-        },
-      ],
-    }
-  },
-  computed: {
-    ...mapWritableState(useSettingStore, ['notiMp3', 'drinkingIntervalModel', 'recurringNoti'])
-  },
-  methods: {
-    playDemo() {
-      new Audio(`../../audio/${this.notiMp3}`).play();
-    }
-  },
-  watch: {
-    notiMp3(string) {
-      localStorage.setItem('notiMp3', string);
-    },
-     drinkingIntervalModel(value) {
-      localStorage.setItem('drinkingIntervalModel', JSON.stringify(value));
-    },
-     recurringNoti(value) {
-      localStorage.setItem('recurringNoti', JSON.stringify(value));
-    },
-
-  }
-}
-</script>
-
-<style lang="scss" scoped></style>
