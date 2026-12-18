@@ -16,10 +16,9 @@
     "FIGHTER_AUTH_JWKS_URL": ""
     // 或者用 HS256 共用 secret：npx wrangler secret put FIGHTER_AUTH_JWT_SECRET
     // （唔好將 secret 寫入呢個檔）
-  }
-  // 正式部署去 api.fighter.hk/water* 嗰陣取消下面註解（fighter.hk 要喺同一個
-  // Cloudflare account，route 先加到）：
-  // "routes": [
-  //   { "pattern": "api.fighter.hk/water*", "zone_name": "fighter.hk" }
-  // ]
+  },
+  // 正式網址（fighter.hk 要喺同一個 Cloudflare account，route 先加到）
+  "routes": [
+    { "pattern": "api.fighter.hk/water*", "zone_name": "fighter.hk" }
+  ]
 }
