@@ -17,8 +17,9 @@
     // 或者用 HS256 共用 secret：npx wrangler secret put FIGHTER_AUTH_JWT_SECRET
     // （唔好將 secret 寫入呢個檔）
   },
-  // 正式網址（fighter.hk 要喺同一個 Cloudflare account，route 先加到）
-  "routes": [
-    { "pattern": "api.fighter.hk/water*", "zone_name": "fighter.hk" }
-  ]
+  // fighter.hk zone 喺另一個 account，唔佔用人哋 Worker quota：
+  // deploy 去自己 account，用 workers.dev 網址，前端 VITE_WATER_API_BASE 指去嗰度。
+  "workers_dev": true
+  // 將來 zone 搬返自己 account，先開返呢條 route：
+  // "routes": [{ "pattern": "api.fighter.hk/water*", "zone_name": "fighter.hk" }]
 }

@@ -65,7 +65,7 @@ npx wrangler secret put FIGHTER_AUTH_JWT_SECRET
 npx wrangler deploy
 ```
 
-正式掛去 `api.fighter.hk/water*`：取消 `worker/wrangler.jsonc` 入面 routes 嘅註解再 deploy（fighter.hk 要喺同一個 Cloudflare account）。
+fighter.hk zone 喺另一個 Cloudflare account，唔佔用人哋 Worker quota，所以 Worker deploy 去自己 account，用 workers.dev 網址（`https://drinkwater-api.<你個subdomain>.workers.dev`）。前端 Pages 設定環境變數 `VITE_WATER_API_BASE=https://drinkwater-api.<你個subdomain>.workers.dev/water`（Production 同 Preview 都要，Text 唔係 Secret），重新 deploy 先生效。將來 zone 搬返自己 account，先開返 `worker/wrangler.jsonc` 入面 routes 嘅註解掛去 `api.fighter.hk/water*`。
 
 未設定驗證方式之前，需要登入嘅 endpoint 會回 `503 auth_not_configured`，排行榜同本地模式照常運作。
 
