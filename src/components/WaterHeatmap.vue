@@ -81,8 +81,7 @@ const totalInRange = computed(() => columns.value.flat()
 <style scoped>
 .heatmap-card {
   width: min(620px, 100%);
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
+  background: #fff;
   border: 1px solid #b3e5fc;
   border-radius: 20px;
   padding: 16px 18px 14px;

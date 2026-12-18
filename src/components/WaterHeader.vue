@@ -10,47 +10,54 @@ const auth = useAuthStore();
 </script>
 
 <template>
-  <v-app-bar class="water-header" flat>
-    <template #prepend>
-      <router-link to="/" class="logo" aria-label="見字飲水主頁">
-        <v-avatar class="bg-white elevation-4" size="38">
-          <v-icon color="primary">mdi-cup-water</v-icon>
-        </v-avatar>
-      </router-link>
-    </template>
+  <header class="water-header">
+    <router-link to="/" class="logo" aria-label="見字飲水主頁">
+      <span class="logo-avatar"><i class="mdi mdi-cup-water" aria-hidden="true" /></span>
+    </router-link>
 
-    <v-app-bar-title class="title">
+    <div class="title">
       <router-link to="/">見字飲水</router-link>
       <span v-if="auth.isLoggedIn" class="who">
         嗨，{{ auth.nickname }}
         <ProBadge v-if="auth.isPro" small />
       </span>
-    </v-app-bar-title>
+    </div>
 
-    <template #append>
-      <v-tooltip location="bottom" text="個人頁面">
-        <template #activator="{ props }">
-          <v-btn
-            v-bind="props"
-            to="/me"
-            icon="mdi-chart-box-outline"
-            class="text-white"
-            aria-label="個人頁面"
-          />
-        </template>
-      </v-tooltip>
+    <div class="header-actions">
       <WaterLogin @session-changed="$emit('session-changed')" />
       <WaterSetting />
       <WaterInfo />
-    </template>
-  </v-app-bar>
+    </div>
+  </header>
 </template>
 
 <style scoped>
 .water-header {
-  background: linear-gradient(100deg, #29b6f6, #0288d1 60%, #7c4dff) !important;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 16px;
+  background: linear-gradient(100deg, #29b6f6, #0288d1 60%, #7c4dff);
   color: #fff;
+  box-shadow: 0 4px 18px rgba(2, 136, 209, 0.3);
 }
+.logo-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0288d1;
+  font-size: 24px;
+  box-shadow: 0 4px 12px rgba(1, 40, 70, 0.25);
+}
+.title { flex: 1; min-width: 0; font-size: 1.25rem; }
+.header-actions { display: flex; align-items: center; }
 .logo {
   display: inline-flex;
   margin-left: 6px;

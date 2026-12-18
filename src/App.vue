@@ -52,16 +52,16 @@ function onSessionChanged() {
 </script>
 
 <template>
-  <v-app>
+  <div class="app">
     <WaterHeader @session-changed="onSessionChanged" />
-    <v-main class="app-main">
+    <main class="app-main">
       <router-view />
-    </v-main>
+    </main>
     <FloatingNav />
     <footer class="app-footer">
       見字飲水・飲多啲水，身體好啲
     </footer>
-  </v-app>
+  </div>
 </template>
 
 <style scoped>

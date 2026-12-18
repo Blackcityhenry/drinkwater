@@ -76,7 +76,7 @@ async function drinkWater() {
         <circle cx="100" cy="100" r="96" fill="none" stroke="#b3e5fc" stroke-width="3" />
       </svg>
       <span class="cup-icon" aria-hidden="true">
-        <v-icon size="64">mdi-cup-water</v-icon>
+        <i class="mdi mdi-cup-water" />
       </span>
       <span :key="splashKey" class="splash" aria-hidden="true">
         <i v-for="n in 8" :key="n" :style="{ '--i': n }" />
@@ -155,6 +155,7 @@ async function drinkWater() {
   25% { opacity: 0.9; }
   100% { transform: translateY(-105px); opacity: 0; }
 }
+.cup-icon .mdi { font-size: 64px; }
 .cup-icon {
   position: absolute;
   inset: 0;

@@ -26,43 +26,44 @@ async function claim() {
 
 <template>
   <main class="pair-view">
-    <v-card rounded="xl" class="pair-card">
-      <v-card-title class="pt-4">裝置配對</v-card-title>
-      <v-card-text>
-        <v-alert v-if="done" type="success" variant="tonal">
+    <section class="card pair-card" aria-label="裝置配對">
+      <h1 class="card-title">裝置配對</h1>
+      <div class="card-text">
+        <div v-if="done" class="alert alert-success" role="alert">
           配對成功，嗨 {{ auth.nickname }}！返去飲水先。
-        </v-alert>
+        </div>
         <template v-else>
-          <v-alert v-if="auth.lastError" type="error" variant="tonal" density="compact" class="mb-3">
+          <div v-if="auth.lastError" class="alert alert-error mb-3" role="alert">
             {{ auth.lastError }}
-          </v-alert>
+          </div>
           <p v-if="code">
             你將會用配對碼 <strong class="code">{{ code }}</strong> 登入呢部裝置，
             杯數會同另一部機同步。
           </p>
           <p v-else>條 link 冇配對碼喎，返去另一部機再產生一個 QR 啦。</p>
         </template>
-      </v-card-text>
-      <v-card-actions class="pa-4 pt-0">
-        <v-btn variant="text" to="/">唔配住</v-btn>
-        <v-spacer />
-        <v-btn
+      </div>
+      <div class="card-actions">
+        <router-link to="/" class="btn btn-text">唔配住</router-link>
+        <span class="spacer" />
+        <button
           v-if="code && !done"
-          color="primary"
-          variant="flat"
-          :loading="auth.busy"
+          type="button"
+          class="btn btn-primary"
+          :disabled="auth.busy"
           @click="claim"
         >
+          <span v-if="auth.busy" class="spinner" aria-hidden="true" />
           見字配對
-        </v-btn>
-      </v-card-actions>
-    </v-card>
+        </button>
+      </div>
+    </section>
   </main>
 </template>
 
 <style scoped>
 .pair-view {
-  padding: 28px 16px 40px;
+  padding: 28px 16px 110px;
   max-width: 560px;
   margin: 0 auto;
   width: 100%;

@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useWaterStore } from '../stores/water.js';
 import { createPairing, fetchPairingStatus } from '../api/client.js';
 import ProBadge from './ProBadge.vue';
+import BaseDialog from './BaseDialog.vue';
 
 // Fighter Auth 入口：匿名戶口（一㩒開，唔使用戶名密碼）+ QR pairing 加裝置
 // + 可選 passkey。Server（Project 3）未上線嗰陣會誠實報錯，唔扮成功。
@@ -106,24 +107,24 @@ async function logout() {
 </script>
 
 <template>
-  <v-tooltip location="bottom" :text="auth.isLoggedIn ? `嗨，${auth.nickname}` : '登入'">
-    <template #activator="{ props }">
-      <v-btn v-bind="props" icon="mdi-account" class="text-white" aria-label="登入" @click="dialog = true" />
-    </template>
-  </v-tooltip>
+  <button
+    type="button"
+    class="icon-btn"
+    :data-tooltip="auth.isLoggedIn ? `嗨，${auth.nickname}` : '登入'"
+    aria-label="登入"
+    @click="dialog = true"
+  >
+    <i class="mdi mdi-account" aria-hidden="true" />
+  </button>
 
-  <v-dialog v-model="dialog" max-width="480">
-    <v-card rounded="xl">
-      <v-card-title class="pt-4">
-        {{ auth.isLoggedIn ? '你個戶口' : '飲水都要登入' }}
-      </v-card-title>
-      <v-card-text>
-        <v-alert v-if="auth.lastError" type="error" variant="tonal" density="compact" class="mb-3">
-          {{ auth.lastError }}
-        </v-alert>
-        <v-alert v-if="pairingMessage" type="success" variant="tonal" density="compact" class="mb-3">
-          {{ pairingMessage }}
-        </v-alert>
+  <BaseDialog v-model="dialog" :title="auth.isLoggedIn ? '你個戶口' : '飲水都要登入'">
+    <div class="card-text">
+      <div v-if="auth.lastError" class="alert alert-error mb-3" role="alert">
+        {{ auth.lastError }}
+      </div>
+      <div v-if="pairingMessage" class="alert alert-success mb-3" role="alert">
+        {{ pairingMessage }}
+      </div>
 
         <template v-if="!auth.isLoggedIn">
           <p class="mb-1">Q: 點解飲杯水都要登入？</p>
@@ -131,49 +132,59 @@ async function logout() {
             A: 登入咗之後可以跨裝置記錄你飲咗幾多杯水，仲可以上排行榜；
             唔登入就淨係記本機。你諗你。唔使用戶名密碼，一㩒就開到戶口。
           </p>
-          <v-text-field
-            v-model="nickname"
-            label="花名（可留空）"
-            color="primary"
-            density="comfortable"
-            @keyup.enter="loginAnonymous"
-          />
-          <v-btn
-            block
-            color="primary"
-            size="large"
-            :loading="auth.busy"
+          <label class="field">
+            <span class="field-label">花名（可留空）</span>
+            <input
+              v-model="nickname"
+              type="text"
+              autocomplete="nickname"
+              @keyup.enter="loginAnonymous"
+            />
+          </label>
+          <button
+            type="button"
+            class="btn btn-primary btn-block btn-large"
+            :disabled="auth.busy"
             @click="loginAnonymous"
           >
+            <span v-if="auth.busy" class="spinner" aria-hidden="true" />
             一㩒開戶口
-          </v-btn>
+          </button>
 
-          <v-divider class="my-5" />
+          <hr class="divider" />
           <p class="mb-2">已經喺另一部機登入咗？入配對碼或者掃嗰邊個 QR：</p>
-          <div class="d-flex ga-2">
-            <v-text-field
-              v-model="pairingCodeInput"
-              label="配對碼"
-              color="primary"
-              density="comfortable"
-              hide-details
-              @keyup.enter="claimCode"
-            />
-            <v-btn
-              color="primary"
-              variant="tonal"
-              :disabled="!pairingCodeInput.trim()"
-              :loading="auth.busy"
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">配對碼</span>
+              <input
+                v-model="pairingCodeInput"
+                type="text"
+                autocomplete="one-time-code"
+                @keyup.enter="claimCode"
+              />
+            </label>
+            <button
+              type="button"
+              class="btn btn-tonal"
+              :disabled="!pairingCodeInput.trim() || auth.busy"
               @click="claimCode"
             >
+              <span v-if="auth.busy" class="spinner" aria-hidden="true" />
               配對
-            </v-btn>
+            </button>
           </div>
 
-          <v-divider class="my-5" />
-          <v-btn block variant="outlined" prepend-icon="mdi-fingerprint" :loading="auth.busy" @click="loginPasskey">
+          <hr class="divider" />
+          <button
+            type="button"
+            class="btn btn-outlined btn-block"
+            :disabled="auth.busy"
+            @click="loginPasskey"
+          >
+            <span v-if="auth.busy" class="spinner" aria-hidden="true" />
+            <i class="mdi mdi-fingerprint" aria-hidden="true" />
             用 Passkey 登入
-          </v-btn>
+          </button>
         </template>
 
         <template v-else>
@@ -181,42 +192,47 @@ async function logout() {
             嗨，{{ auth.nickname }}
             <ProBadge v-if="auth.isPro" />
           </p>
-          <p class="text-medium-emphasis mb-4">杯數會自動同步去其他裝置，排行榜見到你。</p>
+          <p class="text-muted mb-4">杯數會自動同步去其他裝置，排行榜見到你。</p>
 
           <div v-if="pairing" class="pairing">
             <img :src="pairing.qrDataUrl" alt="配對 QR code" width="220" height="220" />
             <p class="pairing-code">{{ pairing.code }}</p>
-            <p class="text-medium-emphasis">
+            <p class="text-muted">
               用新裝置掃 QR 或者入呢個碼{{ pairingSecondsLeft ? `（${pairingSecondsLeft} 秒後過期）` : '' }}
             </p>
           </div>
-          <v-btn v-else block color="primary" variant="tonal" prepend-icon="mdi-qrcode" @click="startPairing">
+          <button
+            v-else
+            type="button"
+            class="btn btn-tonal btn-block"
+            @click="startPairing"
+          >
+            <i class="mdi mdi-qrcode" aria-hidden="true" />
             加另一部裝置
-          </v-btn>
+          </button>
 
-          <v-btn
-            block
-            variant="outlined"
-            prepend-icon="mdi-fingerprint"
-            class="mt-3"
-            :loading="auth.busy"
+          <button
+            type="button"
+            class="btn btn-outlined btn-block mt-3"
+            :disabled="auth.busy"
             @click="bindPasskey"
           >
+            <span v-if="auth.busy" class="spinner" aria-hidden="true" />
+            <i class="mdi mdi-fingerprint" aria-hidden="true" />
             綁定 Passkey（可選，穩陣啲）
-          </v-btn>
-          <v-btn block variant="text" color="error" class="mt-2" @click="logout">
+          </button>
+          <button type="button" class="btn btn-text btn-error btn-block mt-2" @click="logout">
             登出
-          </v-btn>
+          </button>
         </template>
-      </v-card-text>
-      <v-card-actions class="pa-4 pt-0">
-        <v-spacer />
-        <v-btn color="primary" variant="flat" @click="dialog = false">
-          {{ auth.isLoggedIn ? '收皮' : '唔登入住' }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+    </div>
+    <div class="card-actions">
+      <span class="spacer" />
+      <button type="button" class="btn btn-primary" @click="dialog = false">
+        {{ auth.isLoggedIn ? '收皮' : '唔登入住' }}
+      </button>
+    </div>
+  </BaseDialog>
 </template>
 
 <style scoped>

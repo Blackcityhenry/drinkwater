@@ -12,9 +12,7 @@ const water = useWaterStore();
 <template>
   <main class="profile-view">
     <header class="profile-head">
-      <v-avatar class="avatar" size="64">
-        <v-icon size="36" color="white">mdi-cup-water</v-icon>
-      </v-avatar>
+      <span class="avatar"><i class="mdi mdi-cup-water" aria-hidden="true" /></span>
       <div>
         <h1>
           {{ auth.isLoggedIn ? auth.nickname : '本地水怪' }}
@@ -50,6 +48,13 @@ const water = useWaterStore();
   width: min(620px, 100%);
 }
 .avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 36px;
   background: linear-gradient(135deg, #29b6f6, #7c4dff);
   box-shadow: 0 10px 24px rgba(2, 136, 209, 0.3);
   flex: none;

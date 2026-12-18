@@ -8,7 +8,7 @@ import WaterCups from '../components/WaterCups.vue';
     <WaterButton />
     <WaterCups />
     <router-link to="/leaderboard" class="board-link">
-      <v-icon size="18">mdi-trophy</v-icon>
+      <i class="mdi mdi-trophy" aria-hidden="true" />
       睇下邊個飲得最多 →
     </router-link>
   </main>
@@ -25,6 +25,7 @@ import WaterCups from '../components/WaterCups.vue';
   margin: 0 auto;
   width: 100%;
 }
+.board-link .mdi { font-size: 18px; }
 .board-link {
   display: inline-flex;
   align-items: center;

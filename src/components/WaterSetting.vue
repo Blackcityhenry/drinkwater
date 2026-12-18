@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import BaseDialog from './BaseDialog.vue';
 import { useSettingStore } from '../stores/setting.js';
 import { useNotificationStore } from '../stores/notification.js';
 
@@ -27,73 +28,91 @@ function playDemo() {
 </script>
 
 <template>
-  <v-tooltip location="bottom" text="設定">
-    <template #activator="{ props }">
-      <v-btn v-bind="props" icon="mdi-cog" class="text-white" aria-label="設定" @click="dialog = true" />
-    </template>
-  </v-tooltip>
+  <button
+    type="button"
+    class="icon-btn"
+    data-tooltip="設定"
+    aria-label="設定"
+    @click="dialog = true"
+  >
+    <i class="mdi mdi-cog" aria-hidden="true" />
+  </button>
 
-  <v-dialog v-model="dialog" max-width="480">
-    <v-card rounded="xl">
-      <v-card-title class="pt-4">設定</v-card-title>
-      <v-card-text>
-        <v-select
-          :model-value="setting.intervalMs"
-          label="隔幾耐飲一次水"
-          color="primary"
-          :items="intervalOptions"
-          item-value="interval"
-          item-title="text"
-          @update:model-value="setting.setIntervalMs($event)"
-        />
-        <v-select
-          :model-value="setting.goalCups"
-          label="每日目標（杯）"
-          color="primary"
-          :items="goalOptions"
-          @update:model-value="setting.setGoalCups($event)"
-        />
-        <v-select
-          :model-value="setting.notiMp3"
-          label="通知聲"
-          color="primary"
-          :items="soundOptions"
-          append-icon="mdi-play"
-          @click:append="playDemo"
-          @update:model-value="setting.setNotiMp3($event)"
-        />
-        <v-switch
-          :model-value="setting.soundEnabled"
-          color="primary"
-          label="通知有聲"
-          hide-details
-          @update:model-value="setting.setSoundEnabled($event)"
-        />
-        <v-switch
-          :model-value="setting.recurringNoti"
-          color="primary"
-          label="提到你飲為止（每秒提一次）"
-          hide-details
-          @update:model-value="setting.setRecurringNoti($event)"
-        />
-        <v-alert
-          v-if="notification.supported && !notification.granted"
-          type="warning"
-          variant="tonal"
-          density="compact"
-          class="mt-3"
+  <BaseDialog v-model="dialog" title="設定">
+    <div class="card-text">
+      <label class="field">
+        <span class="field-label">隔幾耐飲一次水</span>
+        <select
+          :value="setting.intervalMs"
+          @change="setting.setIntervalMs(Number($event.target.value))"
         >
-          通知權限未開，夠鐘嗰陣淨係會喺頁面度提你。
-          <v-btn size="small" variant="text" @click="notification.requestPermission()">打開提醒</v-btn>
-        </v-alert>
-        <v-alert v-else-if="!notification.supported" type="info" variant="tonal" density="compact" class="mt-3">
-          呢個瀏覽器唔支援通知，開住頁面先會提你飲水。
-        </v-alert>
-      </v-card-text>
-      <v-card-actions class="pa-4 pt-0">
-        <v-spacer />
-        <v-btn color="primary" variant="flat" @click="dialog = false">收皮</v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+          <option v-for="opt in intervalOptions" :key="opt.interval" :value="opt.interval">
+            {{ opt.text }}
+          </option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">每日目標（杯）</span>
+        <select
+          :value="setting.goalCups"
+          @change="setting.setGoalCups(Number($event.target.value))"
+        >
+          <option v-for="n in goalOptions" :key="n" :value="n">{{ n }}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">通知聲</span>
+        <span class="select-with-action">
+          <select
+            :value="setting.notiMp3"
+            @change="setting.setNotiMp3($event.target.value)"
+          >
+            <option v-for="opt in soundOptions" :key="opt.value" :value="opt.value">
+              {{ opt.title }}
+            </option>
+          </select>
+          <button type="button" class="btn btn-tonal" aria-label="試聽通知聲" @click="playDemo">
+            <i class="mdi mdi-play" aria-hidden="true" />
+          </button>
+        </span>
+      </label>
+      <label class="switch-row">
+        <span class="switch">
+          <input
+            type="checkbox"
+            :checked="setting.soundEnabled"
+            @change="setting.setSoundEnabled($event.target.checked)"
+          />
+          <span class="track" />
+        </span>
+        通知有聲
+      </label>
+      <label class="switch-row">
+        <span class="switch">
+          <input
+            type="checkbox"
+            :checked="setting.recurringNoti"
+            @change="setting.setRecurringNoti($event.target.checked)"
+          />
+          <span class="track" />
+        </span>
+        提到你飲為止（每秒提一次）
+      </label>
+      <div
+        v-if="notification.supported && !notification.granted"
+        class="alert alert-warning mt-3"
+        role="alert"
+      >
+        通知權限未開，夠鐘嗰陣淨係會喺頁面度提你。
+        <button type="button" class="btn btn-text btn-small" @click="notification.requestPermission()">打開提醒</button>
+      </div>
+      <div v-else-if="!notification.supported" class="alert alert-info mt-3" role="alert">
+        呢個瀏覽器唔支援通知，開住頁面先會提你飲水。
+      </div>
+    </div>
+    <div class="card-actions">
+      <span class="spacer" />
+      <button type="button" class="btn btn-primary" @click="dialog = false">收皮</button>
+    </div>
+  </BaseDialog>
 </template>

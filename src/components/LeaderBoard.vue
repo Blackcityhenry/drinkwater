@@ -17,36 +17,44 @@ const initial = (nickname) => (nickname || '?').trim().charAt(0).toUpperCase();
 <template>
   <section class="leaderboard" aria-label="排行榜">
     <div class="board-head">
-      <h2><v-icon color="amber-darken-2">mdi-trophy</v-icon> 邊個飲得最多</h2>
+      <h2><i class="mdi mdi-trophy trophy-icon" aria-hidden="true" /> 邊個飲得最多</h2>
       <div class="head-actions">
         <span class="live" :class="{ on: board.realtimeConnected }">
           <i />{{ board.realtimeConnected ? '即時更新' : '未連線' }}
         </span>
-        <v-btn icon="mdi-refresh" size="small" variant="text" aria-label="重新整理" @click="board.fetch()" />
+        <button
+          type="button"
+          class="btn btn-text btn-small refresh-btn"
+          aria-label="重新整理"
+          @click="board.fetch()"
+        >
+          <i class="mdi mdi-refresh" aria-hidden="true" />
+        </button>
       </div>
     </div>
 
-    <v-btn-toggle
-      :model-value="board.period"
-      mandatory
-      density="comfortable"
-      color="primary"
-      class="period-toggle"
-      @update:model-value="board.fetch($event)"
-    >
-      <v-btn value="today">今日</v-btn>
-      <v-btn value="week">今個禮拜</v-btn>
-    </v-btn-toggle>
+    <div class="period-toggle" role="group" aria-label="排行榜時段">
+      <button
+        type="button"
+        :class="{ active: board.period === 'today' }"
+        :aria-pressed="board.period === 'today'"
+        @click="board.fetch('today')"
+      >
+        今日
+      </button>
+      <button
+        type="button"
+        :class="{ active: board.period === 'week' }"
+        :aria-pressed="board.period === 'week'"
+        @click="board.fetch('week')"
+      >
+        今個禮拜
+      </button>
+    </div>
 
-    <v-alert
-      v-if="board.source === 'demo'"
-      type="info"
-      variant="tonal"
-      density="compact"
-      class="demo-alert"
-    >
+    <div v-if="board.source === 'demo'" class="alert alert-info demo-alert" role="alert">
       示範數據 — 未連到伺服器，呢度啲名同杯數都係假嘅，淨係俾你睇下個版面。
-    </v-alert>
+    </div>
 
     <p v-if="board.source === 'loading'" class="empty">載入緊…</p>
     <p v-else-if="board.entries.length === 0" class="empty">
@@ -66,7 +74,7 @@ const initial = (nickname) => (nickname || '?').trim().charAt(0).toUpperCase();
           <ProBadge v-if="entry.pro" small />
           <span v-if="auth.user && entry.userId === auth.user.id" class="me-tag">你</span>
         </span>
-        <span class="cups"><v-icon size="18">mdi-cup-water</v-icon>{{ entry.cups }} 杯</span>
+        <span class="cups"><i class="mdi mdi-cup-water" aria-hidden="true" />{{ entry.cups }} 杯</span>
       </li>
     </ol>
   </section>
@@ -76,8 +84,7 @@ const initial = (nickname) => (nickname || '?').trim().charAt(0).toUpperCase();
 .leaderboard {
   width: min(560px, 100%);
   margin: 0 auto;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(8px);
+  background: #fff;
   border: 1px solid #b3e5fc;
   border-radius: 20px;
   padding: 18px;
@@ -120,9 +127,33 @@ const initial = (nickname) => (nickname || '?').trim().charAt(0).toUpperCase();
   background: #43a047;
   box-shadow: 0 0 0 3px rgba(67, 160, 71, 0.2);
 }
+.trophy-icon { color: #f9a825; }
+.refresh-btn .mdi { font-size: 20px; }
 .period-toggle {
+  display: inline-flex;
+  gap: 4px;
   margin: 12px 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: #e1f5fe;
 }
+.period-toggle button {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 20px;
+  background: transparent;
+  color: #546e7a;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.period-toggle button.active {
+  background: #0288d1;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(2, 136, 209, 0.3);
+}
+.cups .mdi { font-size: 18px; }
 .demo-alert {
   margin-bottom: 12px;
   font-size: 0.88rem;

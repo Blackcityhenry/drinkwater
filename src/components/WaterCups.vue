@@ -36,15 +36,14 @@ const syncText = computed(() => {
           <template v-if="water.streak > 0">・連續達標 {{ water.streak }} 日</template>
         </p>
       </div>
-      <v-btn
+      <button
         v-if="water.todayCups > 0"
-        size="small"
-        variant="text"
-        color="blue-grey"
+        type="button"
+        class="btn btn-text btn-small"
         @click="water.undoOneCup()"
       >
         㩒錯咗，扣返一杯
-      </v-btn>
+      </button>
     </div>
 
     <div class="progress" role="progressbar" :aria-valuenow="water.todayCups" :aria-valuemax="setting.goalCups">
@@ -66,7 +65,7 @@ const syncText = computed(() => {
     </div>
 
     <p class="sync">
-      <v-icon size="14">{{ auth.isLoggedIn ? 'mdi-cloud-check-outline' : 'mdi-cellphone' }}</v-icon>
+      <i class="mdi" :class="auth.isLoggedIn ? 'mdi-cloud-check-outline' : 'mdi-cellphone'" aria-hidden="true" />
       {{ syncText }}
     </p>
   </section>
@@ -75,8 +74,7 @@ const syncText = computed(() => {
 <style scoped>
 .cups-card {
   width: min(520px, 100%);
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
+  background: #fff;
   border: 1px solid #b3e5fc;
   border-radius: 20px;
   padding: 16px 18px 12px;
@@ -161,6 +159,7 @@ const syncText = computed(() => {
   font-size: 0.72rem;
   color: #90a4ae;
 }
+.sync .mdi { font-size: 14px; }
 .sync {
   margin: 10px 0 2px;
   color: #78909c;
