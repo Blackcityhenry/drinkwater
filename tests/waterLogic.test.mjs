@@ -42,13 +42,13 @@ test('timerState 用 target timestamp，唔 drift', () => {
   assert.equal(timerState({ targetAt, intervalMs: 1800000, now: targetAt - 9999999 }).level, 1);
 });
 
-test('shouldNotify：夠鐘提一次，recurring 每 5 分鐘，唔再每秒 spam', () => {
+test('shouldNotify：夠鐘提一次，recurring 每秒提，提到你飲為止', () => {
   const targetAt = 1_000_000;
   assert.equal(shouldNotify({ now: targetAt - 1, targetAt, lastNotifiedAt: null, recurring: true }), false);
   assert.equal(shouldNotify({ now: targetAt, targetAt, lastNotifiedAt: null, recurring: false }), true);
-  // 提過之後 1 秒：唔提
-  assert.equal(shouldNotify({ now: targetAt + 1000, targetAt, lastNotifiedAt: targetAt, recurring: true }), false);
-  // 5 分鐘後：再提
+  // 提過之後未夠 1 秒：唔提
+  assert.equal(shouldNotify({ now: targetAt + 999, targetAt, lastNotifiedAt: targetAt, recurring: true }), false);
+  // 1 秒後：再提
   assert.equal(shouldNotify({
     now: targetAt + REPEAT_NOTIFY_MS, targetAt, lastNotifiedAt: targetAt, recurring: true,
   }), true);

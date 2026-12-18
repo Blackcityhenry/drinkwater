@@ -1,5 +1,4 @@
 <script setup>
-import { useRoute } from 'vue-router';
 import WaterLogin from './WaterLogin.vue';
 import WaterSetting from './WaterSetting.vue';
 import WaterInfo from './WaterInfo.vue';
@@ -7,7 +6,6 @@ import ProBadge from './ProBadge.vue';
 import { useAuthStore } from '../stores/auth.js';
 
 defineEmits(['session-changed']);
-const route = useRoute();
 const auth = useAuthStore();
 </script>
 
@@ -30,26 +28,17 @@ const auth = useAuthStore();
     </v-app-bar-title>
 
     <template #append>
-      <nav class="nav" aria-label="主要">
-        <v-btn
-          to="/"
-          variant="text"
-          class="text-white nav-btn"
-          :class="{ active: route.name === 'home' }"
-          prepend-icon="mdi-cup-water"
-        >
-          飲水
-        </v-btn>
-        <v-btn
-          to="/leaderboard"
-          variant="text"
-          class="text-white nav-btn"
-          :class="{ active: route.name === 'leaderboard' }"
-          prepend-icon="mdi-trophy"
-        >
-          排行榜
-        </v-btn>
-      </nav>
+      <v-tooltip location="bottom" text="個人頁面">
+        <template #activator="{ props }">
+          <v-btn
+            v-bind="props"
+            to="/me"
+            icon="mdi-chart-box-outline"
+            class="text-white"
+            aria-label="個人頁面"
+          />
+        </template>
+      </v-tooltip>
       <WaterLogin @session-changed="$emit('session-changed')" />
       <WaterSetting />
       <WaterInfo />
@@ -65,6 +54,10 @@ const auth = useAuthStore();
 .logo {
   display: inline-flex;
   margin-left: 6px;
+  text-decoration: none;
+}
+.water-header a {
+  text-decoration: none;
 }
 .title a {
   color: #fff;
@@ -81,18 +74,9 @@ const auth = useAuthStore();
   align-items: center;
   gap: 6px;
 }
-.nav-btn {
-  border-radius: 999px;
-}
-.nav-btn.active {
-  background: rgba(255, 255, 255, 0.22);
-}
 @media (max-width: 560px) {
   .who {
     display: none;
-  }
-  .nav-btn :deep(.v-btn__content) {
-    font-size: 0.85rem;
   }
 }
 </style>

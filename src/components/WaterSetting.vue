@@ -72,7 +72,7 @@ function playDemo() {
         <v-switch
           :model-value="setting.recurringNoti"
           color="primary"
-          label="提到你飲為止（每 5 分鐘提一次）"
+          label="提到你飲為止（每秒提一次）"
           hide-details
           @update:model-value="setting.setRecurringNoti($event)"
         />

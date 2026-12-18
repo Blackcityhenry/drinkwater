@@ -65,7 +65,7 @@ export function useDrinkTimer() {
   if (!started) {
     started = true;
     // 開返個 app 嗰陣如果已經過咗鐘，唔好一開就彈通知嚇人：
-    // 當已經提過一次，開咗「提到你飲為止」嘅話 5 分鐘後再提。
+    // 當已經提過一次，開咗「提到你飲為止」嘅話每秒再提。
     if (targetAt.value <= Date.now()
       && (!lastNotifiedAt.value || lastNotifiedAt.value < targetAt.value)) {
       lastNotifiedAt.value = Date.now();

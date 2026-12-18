@@ -10,7 +10,7 @@ import LeaderBoard from '../components/LeaderBoard.vue';
 
 <style scoped>
 .leaderboard-view {
-  padding: 28px 16px 40px;
+  padding: 28px 16px 110px;
   max-width: 720px;
   margin: 0 auto;
   width: 100%;

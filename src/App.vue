@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue';
 import WaterHeader from './components/WaterHeader.vue';
+import FloatingNav from './components/FloatingNav.vue';
 import { WaterRealtime } from './api/realtime.js';
 import { useAuthStore } from './stores/auth.js';
 import { useWaterStore } from './stores/water.js';
@@ -56,6 +57,7 @@ function onSessionChanged() {
     <v-main class="app-main">
       <router-view />
     </v-main>
+    <FloatingNav />
     <footer class="app-footer">
       見字飲水・飲多啲水，身體好啲
     </footer>
@@ -72,7 +74,7 @@ function onSessionChanged() {
 }
 .app-footer {
   text-align: center;
-  padding: 14px;
+  padding: 14px 14px 96px;
   color: #90a4ae;
   font-size: 0.82rem;
   background: #fff;

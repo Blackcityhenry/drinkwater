@@ -15,8 +15,8 @@ const notification = useNotificationStore();
 const refilling = ref(false);
 const splashKey = ref(0);
 
-// 水面高度：viewBox 200x200，水位 y 由 190（乾）到 30（滿）。
-const waterY = computed(() => 190 - timer.level.value * 160);
+// 水面高度：viewBox 200x200，水位 y 由 196（乾）到 -10（滿到頂，波浪 crest 出界先真係滿）。
+const waterY = computed(() => 196 - timer.level.value * 206);
 const statusText = computed(() => (timer.overdue.value
   ? '夠鐘飲水喇！'
   : `下次提醒 ${formatRemaining(timer.remainingMs.value)}`));

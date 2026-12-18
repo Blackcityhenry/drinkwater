@@ -1,6 +1,6 @@
 // 純邏輯，唔掂 DOM / localStorage，方便 unit test 同 dashboard 重用。
 
-export const REPEAT_NOTIFY_MS = 5 * 60 * 1000; // 「提到你飲為止」：每 5 分鐘提一次，唔再每秒 spam
+export const REPEAT_NOTIFY_MS = 1000; // 「提到你飲為止」：每秒提一次，提到你飲為止（原版行為）
 
 export function dateKey(date = new Date()) {
   const y = date.getFullYear();

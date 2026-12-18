@@ -20,7 +20,7 @@ import WaterCups from '../components/WaterCups.vue';
   flex-direction: column;
   align-items: center;
   gap: 22px;
-  padding: 28px 16px 40px;
+  padding: 28px 16px 110px;
   max-width: 720px;
   margin: 0 auto;
   width: 100%;
