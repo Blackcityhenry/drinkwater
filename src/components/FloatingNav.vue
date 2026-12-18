@@ -37,6 +37,8 @@ const route = useRoute();
   transform: translateX(-50%);
   z-index: 1000;
   display: flex;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   gap: 4px;
   padding: 6px;
   border-radius: 999px;
@@ -46,7 +48,9 @@ const route = useRoute();
 .nav-item .mdi { font-size: 22px; }
 .nav-item {
   display: inline-flex;
+  flex: none;
   align-items: center;
+  white-space: nowrap;
   gap: 6px;
   padding: 9px 20px;
   border-radius: 999px;
