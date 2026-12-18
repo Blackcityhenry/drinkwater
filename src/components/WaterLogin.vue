@@ -108,7 +108,7 @@ async function logout() {
 <template>
   <v-tooltip location="bottom" :text="auth.isLoggedIn ? `嗨，${auth.nickname}` : '登入'">
     <template #activator="{ props }">
-      <v-btn v-bind="props" icon="mdi-account" class="text-white" @click="dialog = true" />
+      <v-btn v-bind="props" icon="mdi-account" class="text-white" aria-label="登入" @click="dialog = true" />
     </template>
   </v-tooltip>
 
@@ -128,7 +128,7 @@ async function logout() {
         <template v-if="!auth.isLoggedIn">
           <p class="mb-1">Q: 點解飲杯水都要登入？</p>
           <p class="mb-4">
-            A: 登入左之後可以跨裝置記錄你飲左幾多杯水，仲可以上排行榜；
+            A: 登入咗之後可以跨裝置記錄你飲咗幾多杯水，仲可以上排行榜；
             唔登入就淨係記本機。你諗你。唔使用戶名密碼，一㩒就開到戶口。
           </p>
           <v-text-field

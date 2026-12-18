@@ -32,7 +32,7 @@ const syncText = computed(() => {
           <span v-if="goalReached" class="goal-ok">達標喇，好嘢！</span>
         </p>
         <p class="sub">
-          一路以嚟你已經飲左{{ water.totalAllTime }}杯水
+          一路以嚟你已經飲咗{{ water.totalAllTime }}杯水
           <template v-if="water.streak > 0">・連續達標 {{ water.streak }} 日</template>
         </p>
       </div>
@@ -43,7 +43,7 @@ const syncText = computed(() => {
         color="blue-grey"
         @click="water.undoOneCup()"
       >
-        撳錯咗，扣返一杯
+        㩒錯咗，扣返一杯
       </v-btn>
     </div>
 

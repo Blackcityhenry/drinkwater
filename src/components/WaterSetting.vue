@@ -29,7 +29,7 @@ function playDemo() {
 <template>
   <v-tooltip location="bottom" text="設定">
     <template #activator="{ props }">
-      <v-btn v-bind="props" icon="mdi-cog" class="text-white" @click="dialog = true" />
+      <v-btn v-bind="props" icon="mdi-cog" class="text-white" aria-label="設定" @click="dialog = true" />
     </template>
   </v-tooltip>
 

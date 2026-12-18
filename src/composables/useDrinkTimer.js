@@ -25,7 +25,8 @@ export function useDrinkTimer() {
   const notification = useNotificationStore();
 
   if (!targetAt.value) {
-    targetAt.value = Date.now() + setting.intervalMs;
+    now.value = Date.now();
+    targetAt.value = now.value + setting.intervalMs;
     persist();
   }
 

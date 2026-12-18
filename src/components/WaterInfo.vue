@@ -9,7 +9,7 @@ const dialog = ref(false);
 <template>
   <v-tooltip location="bottom" text="咩嚟">
     <template #activator="{ props }">
-      <v-btn v-bind="props" icon="mdi-information-outline" class="text-white" @click="dialog = true" />
+      <v-btn v-bind="props" icon="mdi-information-outline" class="text-white" aria-label="咩嚟" @click="dialog = true" />
     </template>
   </v-tooltip>
 
@@ -19,7 +19,7 @@ const dialog = ref(false);
       <v-card-text>
         <p>你可以開住呢個網做其他野，我會每隔一段時間提你飲水。</p>
         <p class="mt-2">飲完水就㩒個掣。</p>
-        <p class="mt-2">如果你早過我提你就飲左水，都可以㩒掣重置計時。</p>
+        <p class="mt-2">如果你早過我提你就飲咗水，都可以㩒掣重置計時。</p>
         <p class="mt-2">
           唔登入都用得，杯數記喺本機；登入之後會跨裝置同步，仲可以上排行榜同人鬥飲。
         </p>
