@@ -78,7 +78,7 @@ export function fetchMe() {
 
 // POST /pairing -> { pairingId, code, expiresAt }（已登入裝置產生，俾新裝置掃）
 export function createPairing() {
-  return authApi.post('/pairing', {});
+  return authApi.post('/pairing', {}, { timeout: 20000 });
 }
 
 // GET /pairing/:id -> { status: 'pending'|'claimed'|'expired' }

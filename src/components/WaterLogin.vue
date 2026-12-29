@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useWaterStore } from '../stores/water.js';
 import { createPairing, fetchPairingStatus } from '../api/client.js';
@@ -18,6 +18,13 @@ const pairingCodeInput = ref('');
 const pairing = ref(null); // { pairingId, code, expiresAt, qrDataUrl }
 const pairingMessage = ref('');
 let pairingPoll = null;
+let qrCodeModule = null;
+function preloadQrCode() {
+  // 開 dialog 就預載 QR chunk，撳掣嗰陣唔使等下載。
+  qrCodeModule ??= import('qrcode').then((m) => m.default).catch(() => null);
+  return qrCodeModule;
+}
+watch(dialog, (open) => { if (open) preloadQrCode(); });
 
 const pairingSecondsLeft = computed(() => {
   if (!pairing.value?.expiresAt) return 0;
@@ -70,12 +77,16 @@ async function startPairing() {
   pairingMessage.value = '';
   try {
     const data = await createPairing();
+    // 配對碼即刻顯示，QR 之後先 render，唔好俾 chunk 下載拖住成個流程。
+    pairing.value = { ...data, qrDataUrl: null };
     const url = `${window.location.origin}/pair?code=${encodeURIComponent(data.code)}`;
-    const { default: QRCode } = await import('qrcode');
-    pairing.value = {
-      ...data,
-      qrDataUrl: await QRCode.toDataURL(url, { width: 220, margin: 1 }),
-    };
+    preloadQrCode().then(async (QRCode) => {
+      if (!QRCode || pairing.value?.pairingId !== data.pairingId) return;
+      const qrDataUrl = await QRCode.toDataURL(url, { width: 220, margin: 1 });
+      if (pairing.value?.pairingId === data.pairingId) {
+        pairing.value = { ...pairing.value, qrDataUrl };
+      }
+    }).catch(() => { /* QR 出唔到都仲有配對碼可以用 */ });
     stopPairingPoll();
     pairingPoll = setInterval(async () => {
       try {
@@ -195,7 +206,8 @@ async function logout() {
           <p class="text-muted mb-4">杯數會自動同步去其他裝置，排行榜見到你。</p>
 
           <div v-if="pairing" class="pairing">
-            <img :src="pairing.qrDataUrl" alt="配對 QR code" width="220" height="220" />
+            <img v-if="pairing.qrDataUrl" :src="pairing.qrDataUrl" alt="配對 QR code" width="220" height="220" />
+            <p v-else class="text-muted">QR 生成緊…</p>
             <p class="pairing-code">{{ pairing.code }}</p>
             <p class="text-muted">
               用新裝置掃 QR 或者入呢個碼{{ pairingSecondsLeft ? `（${pairingSecondsLeft} 秒後過期）` : '' }}
@@ -205,6 +217,8 @@ async function logout() {
             v-else
             type="button"
             class="btn btn-tonal btn-block"
+            @mouseenter="preloadQrCode"
+            @focus="preloadQrCode"
             @click="startPairing"
           >
             <i class="mdi mdi-qrcode" aria-hidden="true" />
