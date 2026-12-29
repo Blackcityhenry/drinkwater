@@ -143,3 +143,36 @@ test('Worker 入口：health、未登入 drink 回 401、/water 前綴', async (
   res = await worker.fetch(new Request('https://api.fighter.hk/water/nope'), env);
   assert.equal(res.status, 404);
 });
+
+test('JWT ES256：經 FIGHTER_AUTH service binding 攞 JWKS 驗證', async () => {
+  const pair = await crypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'],
+  );
+  const publicJwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
+  publicJwk.kid = 'test-kid';
+  publicJwk.alg = 'ES256';
+  publicJwk.use = 'sig';
+
+  const enc = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const input = `${enc({ alg: 'ES256', typ: 'JWT', kid: 'test-kid' })}.${enc({
+    sub: 'u9', nickname: '水怪', pro: false, exp: Math.floor(Date.now() / 1000) + 3600,
+  })}`;
+  const sig = await crypto.subtle.sign(
+    { name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, new TextEncoder().encode(input),
+  );
+  const token = `${input}.${Buffer.from(sig).toString('base64url')}`;
+
+  let fetchedUrl = null;
+  const env = {
+    FIGHTER_AUTH_JWKS_URL: 'https://fighter-auth.example.test/.well-known/jwks.json',
+    FIGHTER_AUTH: {
+      fetch: async (url) => {
+        fetchedUrl = url;
+        return Response.json({ keys: [publicJwk] });
+      },
+    },
+  };
+  const claims = await verifyJwtToken(token, env);
+  assert.equal(claims.sub, 'u9');
+  assert.equal(fetchedUrl, env.FIGHTER_AUTH_JWKS_URL);
+});

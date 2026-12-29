@@ -8,6 +8,10 @@
       { "name": "WATER_ROOM", "class_name": "WaterRoom" }
     ]
   },
+  // 同 account Worker 之間唔可以經 workers.dev fetch，要用 service binding 攞 JWKS。
+  "services": [
+    { "binding": "FIGHTER_AUTH", "service": "fighter-auth" }
+  ],
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["WaterRoom"] }
   ],

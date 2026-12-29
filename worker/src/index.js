@@ -47,12 +47,25 @@ function decodeJsonPart(part) {
 
 let jwksCache = { url: null, keys: null, fetchedAt: 0 };
 
-async function fetchJwks(url) {
+async function fetchJwks(env, url) {
   if (jwksCache.url === url && Date.now() - jwksCache.fetchedAt < 10 * 60 * 1000) {
     return jwksCache.keys;
   }
-  const res = await fetch(url);
-  if (!res.ok) throw apiError(503, 'auth_unavailable', '攞唔到 Fighter Auth 公鑰');
+  // 同 account 嘅 Worker 經 workers.dev fetch 會失敗，production 用 service binding；
+  // 本地 dev / tests 冇 binding 就 fallback 去全域 fetch。
+  let res;
+  try {
+    res = env?.FIGHTER_AUTH?.fetch
+      ? await env.FIGHTER_AUTH.fetch(url)
+      : await fetch(url);
+  } catch (err) {
+    console.error('JWKS fetch failed:', err?.message ?? err);
+    throw apiError(503, 'auth_unavailable', '攞唔到 Fighter Auth 公鑰');
+  }
+  if (!res.ok) {
+    console.error('JWKS fetch failed with status:', res.status);
+    throw apiError(503, 'auth_unavailable', '攞唔到 Fighter Auth 公鑰');
+  }
   const data = await res.json();
   jwksCache = { url, keys: data.keys ?? [], fetchedAt: Date.now() };
   return jwksCache.keys;
@@ -90,7 +103,7 @@ export async function verifyJwtToken(token, env) {
     );
     valid = await crypto.subtle.verify('HMAC', key, signature, signingInput);
   } else if ((header.alg === 'RS256' || header.alg === 'ES256') && env.FIGHTER_AUTH_JWKS_URL) {
-    const keys = await fetchJwks(env.FIGHTER_AUTH_JWKS_URL);
+    const keys = await fetchJwks(env, env.FIGHTER_AUTH_JWKS_URL);
     const jwk = keys.find((k) => !header.kid || k.kid === header.kid);
     if (!jwk) throw apiError(401, 'invalid_token', '搵唔到對應公鑰');
     const algorithm = header.alg === 'RS256'
