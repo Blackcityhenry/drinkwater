@@ -74,7 +74,8 @@ button { font: inherit; }
 .btn-block { display: flex; width: 100%; }
 .btn-large { padding: 13px 22px; font-size: 1.05rem; border-radius: 12px; }
 .btn-small { padding: 5px 12px; font-size: 0.85rem; border-radius: 8px; }
-.btn .spinner {
+.spinner {
+  display: inline-block;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -270,5 +271,6 @@ button { font: inherit; }
 .mt-3 { margin-top: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialog-card, .btn .spinner { animation: none; }
+  .dialog-card, .spinner {
+  display: inline-block; animation: none; }
 }

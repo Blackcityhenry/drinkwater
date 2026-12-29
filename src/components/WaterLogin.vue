@@ -17,6 +17,7 @@ const nickname = ref('');
 const pairingCodeInput = ref('');
 const pairing = ref(null); // { pairingId, code, expiresAt, qrDataUrl }
 const pairingMessage = ref('');
+const pairingLoading = ref(false);
 let pairingPoll = null;
 let qrCodeModule = null;
 function preloadQrCode() {
@@ -74,6 +75,10 @@ async function bindPasskey() {
 }
 
 async function startPairing() {
+  // createPairing 唔經 auth.run()，auth.busy 唔會郁，要自己守門：
+  // 生成要幾秒，期間 disable 個掣，唔好俾 user 狂㩒開一堆碼。
+  if (pairingLoading.value) return;
+  pairingLoading.value = true;
   pairingMessage.value = '';
   try {
     const data = await createPairing();
@@ -106,6 +111,8 @@ async function startPairing() {
     }, 3000);
   } catch (error) {
     auth.lastError = error.message;
+  } finally {
+    pairingLoading.value = false;
   }
 }
 
@@ -207,7 +214,7 @@ async function logout() {
 
           <div v-if="pairing" class="pairing">
             <img v-if="pairing.qrDataUrl" :src="pairing.qrDataUrl" alt="配對 QR code" width="220" height="220" />
-            <p v-else class="text-muted">QR 生成緊…</p>
+            <p v-else class="text-muted pairing-qr-loading"><span class="spinner" aria-hidden="true" /> QR 生成緊…</p>
             <p class="pairing-code">{{ pairing.code }}</p>
             <p class="text-muted">
               用新裝置掃 QR 或者入呢個碼{{ pairingSecondsLeft ? `（${pairingSecondsLeft} 秒後過期）` : '' }}
@@ -217,12 +224,15 @@ async function logout() {
             v-else
             type="button"
             class="btn btn-tonal btn-block"
+            :disabled="pairingLoading"
+            :aria-busy="pairingLoading"
             @mouseenter="preloadQrCode"
             @focus="preloadQrCode"
             @click="startPairing"
           >
-            <i class="mdi mdi-qrcode" aria-hidden="true" />
-            加另一部裝置
+            <span v-if="pairingLoading" class="spinner" aria-hidden="true" />
+            <i v-else class="mdi mdi-qrcode" aria-hidden="true" />
+            {{ pairingLoading ? '產生緊配對碼…' : '加另一部裝置' }}
           </button>
 
           <button
@@ -263,6 +273,13 @@ async function logout() {
 .pairing img {
   border-radius: 12px;
   border: 1px solid #e1f5fe;
+}
+.pairing-qr-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 220px;
 }
 .pairing-code {
   font-size: 1.6rem;
