@@ -13,7 +13,7 @@
   ],
   "vars": {
     // Fighter Auth 上線後填 JWKS endpoint，例如 https://api.fighter.hk/auth/.well-known/jwks.json
-    "FIGHTER_AUTH_JWKS_URL": ""
+    "FIGHTER_AUTH_JWKS_URL": "https://fighter-auth.blackcityhenry.workers.dev/.well-known/jwks.json"
     // 或者用 HS256 共用 secret：npx wrangler secret put FIGHTER_AUTH_JWT_SECRET
     // （唔好將 secret 寫入呢個檔）
   },
