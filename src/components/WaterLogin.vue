@@ -232,7 +232,7 @@ async function logout() {
           >
             <span v-if="pairingLoading" class="spinner" aria-hidden="true" />
             <i v-else class="mdi mdi-qrcode" aria-hidden="true" />
-            {{ pairingLoading ? '產生緊配對碼…' : '加另一部裝置' }}
+            {{ pairingLoading ? 'Gen緊配對碼...' : '加另一部裝置' }}
           </button>
 
           <button
